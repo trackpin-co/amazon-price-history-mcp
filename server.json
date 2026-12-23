@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.trackpin-co/amazon-price-history-mcp",
+  "title": "TrackPin Amazon Price History & Deal Verdicts",
+  "description": "Read-only Amazon US price history, 45-day normal selling prices, crossed-out list-price verification, and plain-English deal verdicts.",
+  "version": "0.2.0",
+  "websiteUrl": "https://trackpin.co/developers/mcp",
+  "repository": {
+    "url": "https://github.com/trackpin-co/amazon-price-history-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://trackpin.co/api/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer pk_... TrackPin API key (get a free 50 req/day key at https://trackpin.co/developers/request?plan=free)",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

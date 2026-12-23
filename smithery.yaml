@@ -1,0 +1,5 @@
+version: '1.0'
+server:
+  type: http
+  url: https://trackpin.co/api/mcp
+  transport: streamable-http

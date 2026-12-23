@@ -1,41 +1,45 @@
-# TrackPin — Amazon Price History & Deal Verdict MCP Server + SDKs
+# TrackPin — Amazon Price History MCP Server & SDKs
 
-Official **read-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server** (`@trackpin/mcp-server`) and zero-dependency **TypeScript** (`trackpin`) & **Python** (`trackpin`) SDKs for the [TrackPin Amazon Price History & Deals API](https://trackpin.co/developers).
+[![npm @trackpin/mcp-server](https://img.shields.io/npm/v/%40trackpin%2Fmcp-server?label=%40trackpin%2Fmcp-server)](https://www.npmjs.com/package/@trackpin/mcp-server)
+[![npm trackpin](https://img.shields.io/npm/v/trackpin?label=npm%20trackpin)](https://www.npmjs.com/package/trackpin)
+[![PyPI trackpin](https://img.shields.io/pypi/v/trackpin?label=pypi%20trackpin)](https://pypi.org/project/trackpin/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Built for **Claude Desktop, Claude Code, Cursor, Cline, Windsurf, deal bots, and e-commerce developers** who want clean JSON price history and real-vs-fake discount verdicts — without Keepa token-bucket math or Amazon PA-API sales gates.
+Official, strictly read-only **Model Context Protocol (MCP) server** (hosted Streamable HTTP + local stdio) and zero-dependency **TypeScript** and **Python** SDKs for the [TrackPin Amazon Price History API](https://trackpin.co/developers).
 
-## Packages
+Verify whether any **amazon.com** price is a real deal against its **45-day normal selling price**, inspect crossed-out list-price claims, pull step-chart price history, and screen live Amazon deals — in plain JSON with flat daily quotas (no Keepa token math, no HTML scraping, no Amazon Associates PA-API sales gating).
 
-| Package | Registry | Runtime | Directory |
-| --- | --- | --- | --- |
-| **`@trackpin/mcp-server`** | npm | Node.js 20+ (zero deps, stdio MCP) | [`packages/mcp-server`](./packages/mcp-server) |
-| **`trackpin`** (TypeScript / JS) | npm | Node.js 20+ / Edge / Browser (zero deps) | [`packages/sdk-ts`](./packages/sdk-ts) |
-| **`trackpin`** (Python) | PyPI | Python 3.9+ (stdlib only, zero deps) | [`packages/sdk-python`](./packages/sdk-python) |
+## Quickstart: Hosted Remote MCP (Zero Install)
 
-## Free Tier & Pricing
+Connect directly to our hosted **Streamable HTTP** MCP server at `https://trackpin.co/api/mcp` (MCP Server Card at [`/.well-known/mcp/server-card.json`](https://trackpin.co/.well-known/mcp/server-card.json)).
 
-- **Free:** **50 requests/day** — no credit card required at [trackpin.co/developers/request?plan=free](https://trackpin.co/developers/request?plan=free)
-- **Pro:** **$29/month** — **20,000 requests/day** + 4,000 live checks/day ([buy](https://trackpin.co/developers/buy?plan=pro))
-- **Business:** **$199/month** — **250,000 requests/day** + 20,000 live checks/day ([buy](https://trackpin.co/developers/buy?plan=business))
+### Claude Code
+```bash
+claude mcp add --transport http trackpin https://trackpin.co/api/mcp \
+  --header "Authorization: Bearer pk_your_api_key_here"
+```
 
-Simple flat daily quotas — no hourly token expiry, no compressed integer CSV arrays, no Associate sales requirement. See [TrackPin vs. Keepa API](https://trackpin.co/developers/compare/keepa) and [TrackPin vs. Amazon PA-API](https://trackpin.co/developers/compare/amazon-pa-api).
+### Cursor / Windsurf / Streamable HTTP Clients
+```json
+{
+  "mcpServers": {
+    "trackpin": {
+      "url": "https://trackpin.co/api/mcp",
+      "headers": {
+        "Authorization": "Bearer pk_your_api_key_here"
+      }
+    }
+  }
+}
+```
+
+Get a free API key (**50 requests/day**, no credit card): https://trackpin.co/developers/request?plan=free
 
 ---
 
-## Quickstart: MCP Server (Claude, Cursor, Cline, Windsurf)
+## Alternative: Local stdio MCP Server (`@trackpin/mcp-server`)
 
-1. Get a free API key at <https://trackpin.co/developers/request?plan=free>.
-2. Add TrackPin to your MCP client:
-
-### Claude Code
-
-```bash
-claude mcp add trackpin \
-  -e TRACKPIN_API_KEY=pk_your_api_key_here \
-  -- npx -y @trackpin/mcp-server
-```
-
-### Claude Desktop / Cursor / Cline / Windsurf
+Zero external runtime dependencies (Node.js 20+):
 
 ```json
 {
@@ -51,51 +55,35 @@ claude mcp add trackpin \
 }
 ```
 
-### Available MCP Tools (Strictly Read-Only)
+## Read-Only MCP Tools
 
-| Tool | Endpoint | Purpose |
-| --- | --- | --- |
-| `get_price_verdict` | `GET /api/v1/product/{asin}` | Current price, 45-day normal selling price, verdict (`great`/`good`/`normal`/`above`/`steady`/`early`), fake-discount listing claim check, stats, and step history. |
-| `search_deals` | `GET /api/v1/deals` | Filter live or recently ended verified amazon.com deals priced below normal. |
-| `search_products` | `GET /api/v1/search` | Search tracked products by title keywords, ASIN, or `amazon.com` / `amzn.to` / `a.co` URL. |
-| `check_usage` | `GET /api/v1/usage` | Check current plan, daily quota used, remaining calls, and UTC reset time (unmetered). |
+Every tool declares `{ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }`:
 
----
+| Tool | Endpoint | Description |
+|---|---|---|
+| `get_price_verdict` | `GET /api/v1/product/{asin}` | Current price, 45-day normal price, verdict (`great`, `good`, `normal`, `above`, `steady`, `early`), list-price claim check, stats, and step-chart history |
+| `search_deals` | `GET /api/v1/deals` | Filter verified live or 14-day archived Amazon deals by category, discount %, price range, stock, rating, and cursor pagination |
+| `search_products` | `GET /api/v1/search` | Search tracked products by title words, ASIN, or `amazon.com` / `amzn.to` / `a.co` URL |
+| `check_usage` | `GET /api/v1/usage` | Inspect plan, daily requests used, remaining quota, and UTC reset (unmetered — 0 requests) |
 
-## Quickstart: TypeScript / JavaScript SDK
+## Official SDKs (Zero Dependencies)
 
-```bash
-npm install trackpin
-```
+- **TypeScript / Node.js 20+**: `npm install trackpin` — [packages/sdk-ts](./packages/sdk-ts)
+- **Python 3.9+**: `pip install trackpin` — [packages/sdk-python](./packages/sdk-python)
 
-```ts
-import { TrackPinClient } from "trackpin";
+## Plans & Pricing
 
-const client = new TrackPinClient({ apiKey: process.env.TRACKPIN_API_KEY });
-const product = await client.getProduct("B01NBKTPTS", { history: false });
-console.log(product.verdict.text, product.price.current_cents, product.price.reference_cents);
-```
+| Plan | Price | Daily Quota | Rate Limit | Live Checks & Discovery | Price History |
+|---|---|---|---|---|---|
+| **Free** | $0 | 50 req/day | 60/min | Stored only | Last 30 days |
+| **Starter** | $9/month | 1,000 req/day | 120/min | 50 live checks/day + ASIN discovery | Full history |
+| **Pro** | $29/month | 20,000 req/day | 300/min | 4,000 live checks/day + ASIN discovery | Full history |
+| **Business** | $199/month | 250,000 req/day | 1,200/min | 20,000 live checks/day + ASIN discovery | Full history |
 
-## Quickstart: Python SDK
+- Full pricing & self-serve Stripe checkout: https://trackpin.co/developers/pricing
+- TrackPin vs. Keepa API comparison: https://trackpin.co/developers/compare/keepa
+- Full API docs & OpenAPI 3.1: https://trackpin.co/developers/docs · https://trackpin.co/openapi.json
 
-```bash
-pip install trackpin
-```
+## License
 
-```python
-from trackpin import TrackPinClient
-
-client = TrackPinClient()  # reads TRACKPIN_API_KEY from env
-product = client.get_product("B01NBKTPTS", history=False)
-print(product["verdict"]["text"], product["price"]["current_cents"])
-```
-
----
-
-## Documentation & Links
-
-- **Developer Portal:** <https://trackpin.co/developers>
-- **MCP & SDK Guide:** <https://trackpin.co/developers/mcp>
-- **REST API Reference:** <https://trackpin.co/developers/docs>
-- **OpenAPI 3.1 Spec:** <https://trackpin.co/openapi.yaml> · <https://trackpin.co/openapi.json>
-- **Comparisons:** [vs. Keepa](https://trackpin.co/developers/compare/keepa) · [vs. CamelCamelCamel](https://trackpin.co/developers/compare/camelcamelcamel) · [vs. Amazon PA-API](https://trackpin.co/developers/compare/amazon-pa-api) · [vs. Rainforest & Oxylabs](https://trackpin.co/developers/compare/rainforest-oxylabs)
+MIT
