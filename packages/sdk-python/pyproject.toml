@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trackpin"
+version = "0.1.0"
+description = "Stdlib-only Python 3.9+ SDK for the TrackPin Amazon price history & deal verdict API."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "TrackPin" }]
+keywords = ["trackpin", "amazon", "price-history", "deals", "ecommerce", "api", "sdk"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://trackpin.co/developers/mcp"
+Documentation = "https://trackpin.co/developers/docs"
+Repository = "https://github.com/trackpin-co/amazon-price-history-mcp"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["trackpin*"]

@@ -1,0 +1,48 @@
+{
+  "name": "@trackpin/mcp-server",
+  "version": "0.1.0",
+  "description": "Official read-only Model Context Protocol (MCP) server for the TrackPin Amazon price history & deal verdict API.",
+  "type": "module",
+  "main": "./src/server.mjs",
+  "bin": {
+    "trackpin-mcp": "./bin/trackpin-mcp.mjs"
+  },
+  "exports": {
+    ".": "./src/server.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "AGENTS.md",
+    "skill.md"
+  ],
+  "scripts": {
+    "start": "node ./bin/trackpin-mcp.mjs",
+    "test": "node ./test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "trackpin",
+    "amazon",
+    "price-history",
+    "deals",
+    "ecommerce",
+    "claude",
+    "cursor",
+    "cline",
+    "ai-agents"
+  ],
+  "author": "TrackPin",
+  "license": "MIT",
+  "homepage": "https://trackpin.co/developers/mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/trackpin-co/amazon-price-history-mcp.git",
+    "directory": "packages/mcp-server"
+  }
+}

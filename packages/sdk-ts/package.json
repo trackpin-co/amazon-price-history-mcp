@@ -1,0 +1,43 @@
+{
+  "name": "trackpin",
+  "version": "0.1.0",
+  "description": "Zero-dependency TypeScript/ESM SDK for the TrackPin Amazon price history & deal verdict API.",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs",
+      "default": "./src/index.mjs"
+    }
+  },
+  "files": [
+    "src/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node ./test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "trackpin",
+    "amazon",
+    "price-history",
+    "price-tracker",
+    "deals",
+    "api",
+    "sdk",
+    "typescript"
+  ],
+  "author": "TrackPin",
+  "license": "MIT",
+  "homepage": "https://trackpin.co/developers/mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/trackpin-co/amazon-price-history-mcp.git",
+    "directory": "packages/sdk-ts"
+  }
+}
