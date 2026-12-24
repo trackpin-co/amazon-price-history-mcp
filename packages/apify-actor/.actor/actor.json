@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "trackpin-amazon-price-history",
+  "title": "Amazon Price History & Deal Verdicts (TrackPin)",
+  "description": "Fast, lightweight Amazon US price history, 45-day normal selling prices, crossed-out list-price audits, and verified deal screening via TrackPin API. Keepa alternative in plain JSON/CSV/Excel.",
+  "version": "0.1",
+  "meta": {
+    "templateId": "js-empty"
+  },
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

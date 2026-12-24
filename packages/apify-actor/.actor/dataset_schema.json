@@ -1,0 +1,68 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "asin",
+          "title",
+          "currentPriceUsd",
+          "normalPriceUsd",
+          "discountPct",
+          "verdictText",
+          "listingClaimClass",
+          "inStock",
+          "historyDays",
+          "trackpinUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "asin": {
+            "label": "ASIN",
+            "format": "text"
+          },
+          "title": {
+            "label": "Product Title",
+            "format": "text"
+          },
+          "currentPriceUsd": {
+            "label": "Current ($)",
+            "format": "number"
+          },
+          "normalPriceUsd": {
+            "label": "Normal 45d ($)",
+            "format": "number"
+          },
+          "discountPct": {
+            "label": "% Below Normal",
+            "format": "number"
+          },
+          "verdictText": {
+            "label": "Verdict",
+            "format": "text"
+          },
+          "listingClaimClass": {
+            "label": "List Price Audit",
+            "format": "text"
+          },
+          "inStock": {
+            "label": "In Stock",
+            "format": "boolean"
+          },
+          "historyDays": {
+            "label": "History Days",
+            "format": "number"
+          },
+          "trackpinUrl": {
+            "label": "TrackPin Chart",
+            "format": "link"
+          }
+        }
+      }
+    }
+  }
+}

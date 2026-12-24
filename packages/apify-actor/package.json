@@ -1,0 +1,24 @@
+{
+  "name": "trackpin-apify-actor",
+  "version": "0.1.0",
+  "description": "Official TrackPin Apify Actor for Amazon US price history, 45-day normal selling prices, and verified deal screening.",
+  "type": "module",
+  "main": "src/main.mjs",
+  "scripts": {
+    "start": "node src/main.mjs",
+    "test": "node --test test/actor.test.mjs"
+  },
+  "dependencies": {
+    "apify": "^3.3.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/trackpin-co/amazon-price-history-mcp.git",
+    "directory": "packages/apify-actor"
+  },
+  "homepage": "https://trackpin.co/developers",
+  "license": "MIT"
+}

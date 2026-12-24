@@ -1,0 +1,185 @@
+{
+  "title": "TrackPin Amazon Price History & Deals Input",
+  "description": "Look up Amazon US price history & 45-day normal-price verdicts by ASIN/URL, screen verified live deals, or search tracked products.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Mode",
+      "type": "string",
+      "description": "Choose whether to look up specific ASINs/URLs, screen verified deals below normal price, or search tracked products by keyword.",
+      "enum": [
+        "asins",
+        "deals",
+        "search"
+      ],
+      "enumTitles": [
+        "ASIN / URL Price History Lookup",
+        "Verified Amazon Deals Screener",
+        "Product Keyword Search"
+      ],
+      "default": "asins",
+      "editor": "select"
+    },
+    "asins": {
+      "title": "Amazon ASINs or Product URLs",
+      "type": "array",
+      "description": "List of 10-character Amazon US ASINs (e.g. B01NBKTPTS) or full amazon.com product URLs. Used when Mode is \"asins\".",
+      "editor": "stringList",
+      "default": [
+        "B01NBKTPTS"
+      ],
+      "prefill": [
+        "B01NBKTPTS"
+      ],
+      "sectionCaption": "ASIN Lookup Options",
+      "sectionDescription": "Used when Mode is set to ASIN / URL Price History Lookup."
+    },
+    "includeHistory": {
+      "title": "Include step-chart price history",
+      "type": "boolean",
+      "description": "Include the historical price step array (price_cents, from, to) on each ASIN record.",
+      "default": true
+    },
+    "liveCheck": {
+      "title": "Live amazon.com check (paid plans / PPE)",
+      "type": "boolean",
+      "description": "Check the current price directly on amazon.com at request time instead of returning the latest stored observation (requires Starter/Pro/Business key or managed PPE mode).",
+      "default": false
+    },
+    "discoverUntracked": {
+      "title": "Auto-discover untracked ASINs (paid plans / PPE)",
+      "type": "boolean",
+      "description": "If an ASIN is not tracked yet, check amazon.com on demand and start tracking it.",
+      "default": true
+    },
+    "dealState": {
+      "title": "Deal state",
+      "type": "string",
+      "description": "Live active deals or recently ended archive deals (last 14 days). Used when Mode is \"deals\".",
+      "enum": [
+        "live",
+        "archive"
+      ],
+      "enumTitles": [
+        "Live deals",
+        "Recently ended (14-day archive)"
+      ],
+      "default": "live",
+      "editor": "select",
+      "sectionCaption": "Deals Screener Options",
+      "sectionDescription": "Used when Mode is set to Verified Amazon Deals Screener."
+    },
+    "category": {
+      "title": "Amazon category (optional)",
+      "type": "string",
+      "description": "Optional Amazon category group filter, e.g. Kitchen, CE, Home, Sports, Toys.",
+      "editor": "textfield"
+    },
+    "minDiscount": {
+      "title": "Minimum % below normal price",
+      "type": "integer",
+      "description": "Minimum verified discount below the 45-day normal selling price (0–100).",
+      "default": 15,
+      "minimum": 0,
+      "maximum": 100
+    },
+    "maxDiscount": {
+      "title": "Maximum % below normal price (optional)",
+      "type": "integer",
+      "description": "Optional upper discount bound (0–100).",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "minPriceUsd": {
+      "title": "Minimum price in USD (optional)",
+      "type": "number",
+      "description": "Optional minimum current price in USD (e.g. 15).",
+      "minimum": 0
+    },
+    "maxPriceUsd": {
+      "title": "Maximum price in USD (optional)",
+      "type": "number",
+      "description": "Optional maximum current price in USD (e.g. 200).",
+      "minimum": 0
+    },
+    "inStockOnly": {
+      "title": "In-stock products only",
+      "type": "boolean",
+      "description": "Only return products confirmed in stock at last check.",
+      "default": true
+    },
+    "minRating": {
+      "title": "Minimum star rating (optional)",
+      "type": "number",
+      "description": "Optional minimum Amazon rating (0–5, e.g. 4.0).",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "minReviews": {
+      "title": "Minimum review count (optional)",
+      "type": "integer",
+      "description": "Optional minimum number of customer ratings (e.g. 50).",
+      "minimum": 0
+    },
+    "minHistoryDays": {
+      "title": "Minimum tracked history days (optional)",
+      "type": "integer",
+      "description": "Filter out new listings with thin history (e.g. 30).",
+      "minimum": 0
+    },
+    "lowestSeenOnly": {
+      "title": "45-day lowest price only",
+      "type": "boolean",
+      "description": "Only return live deals within 1% of their 45-day lowest observed price.",
+      "default": false
+    },
+    "sort": {
+      "title": "Sort order",
+      "type": "string",
+      "description": "Sort order for live deals.",
+      "enum": [
+        "discount",
+        "saving",
+        "price",
+        "recent"
+      ],
+      "enumTitles": [
+        "Biggest % below normal",
+        "Biggest $ saving",
+        "Lowest price",
+        "Most recently seen"
+      ],
+      "default": "discount",
+      "editor": "select"
+    },
+    "searchQueries": {
+      "title": "Search queries",
+      "type": "array",
+      "description": "Product titles, ASINs, or amazon.com URLs to search (minimum 3 characters each). Used when Mode is \"search\".",
+      "editor": "stringList",
+      "prefill": [
+        "breville barista express"
+      ],
+      "sectionCaption": "Keyword Search Options",
+      "sectionDescription": "Used when Mode is set to Product Keyword Search."
+    },
+    "maxItems": {
+      "title": "Maximum items to return",
+      "type": "integer",
+      "description": "Maximum number of products or deals to output across this run.",
+      "default": 50,
+      "minimum": 1,
+      "maximum": 1000,
+      "sectionCaption": "Limits & Authentication"
+    },
+    "apiKey": {
+      "title": "TrackPin API key (optional if managed PPE is enabled)",
+      "type": "string",
+      "description": "Optional TrackPin API key (pk_...). Get a free 50 req/day key at https://trackpin.co/developers/request?plan=free or Starter ($9/mo, 1,000 req/day) at https://trackpin.co/developers/buy?plan=starter. Leave blank to use managed Pay-Per-Event billing when enabled.",
+      "editor": "textfield",
+      "isSecret": true
+    }
+  },
+  "required": []
+}
