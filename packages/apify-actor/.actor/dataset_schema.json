@@ -1,6 +1,142 @@
 {
   "actorSpecification": 1,
-  "fields": {},
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "recordType": {
+        "type": "string",
+        "title": "Record Type",
+        "description": "product, deal, search_result, or error."
+      },
+      "asin": {
+        "type": "string",
+        "title": "ASIN",
+        "description": "10-character Amazon US ASIN."
+      },
+      "title": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Product Title"
+      },
+      "category": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Category"
+      },
+      "inStock": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "title": "In Stock"
+      },
+      "currency": {
+        "type": "string",
+        "title": "Currency"
+      },
+      "currentPriceUsd": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "title": "Current Price ($)"
+      },
+      "normalPriceUsd": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "title": "45-Day Normal Price ($)"
+      },
+      "discountPct": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "title": "% Below Normal"
+      },
+      "isDeal": {
+        "type": "boolean",
+        "title": "Is Verified Deal"
+      },
+      "verdictLabel": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Verdict Label"
+      },
+      "verdictText": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Verdict"
+      },
+      "verdictSentence": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Verdict Summary"
+      },
+      "listingClaimClass": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "List Price Audit"
+      },
+      "minPriceUsd": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "title": "All-Time Min ($)"
+      },
+      "maxPriceUsd": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "title": "All-Time Max ($)"
+      },
+      "avgPriceUsd": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "title": "Average Price ($)"
+      },
+      "historyDays": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "title": "Tracked History Days"
+      },
+      "amazonUrl": {
+        "type": "string",
+        "title": "Amazon URL"
+      },
+      "trackpinUrl": {
+        "type": "string",
+        "title": "TrackPin Chart URL"
+      },
+      "history": {
+        "type": "array",
+        "title": "Price History Steps"
+      }
+    },
+    "required": [
+      "asin"
+    ]
+  },
   "views": {
     "overview": {
       "title": "Overview",

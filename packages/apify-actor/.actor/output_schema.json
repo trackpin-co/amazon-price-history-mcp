@@ -1,0 +1,20 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "TrackPin Amazon Price History & Deals Output",
+  "description": "Structured dataset containing Amazon US price history, 45-day normal selling prices, list-price audits, and verified deal verdicts.",
+  "type": "object",
+  "properties": {
+    "overview": {
+      "type": "string",
+      "title": "Overview Table (Products & Deals)",
+      "description": "Formatted table view of extracted Amazon US products, normal prices, discounts, and verdicts.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    },
+    "dataset": {
+      "type": "string",
+      "title": "Full JSON Dataset Items",
+      "description": "Complete dataset records including step-chart price history arrays and listing claim details.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
