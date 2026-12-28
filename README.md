@@ -87,3 +87,11 @@ Every tool declares `{ readOnlyHint: true, destructiveHint: false, idempotentHin
 ## License
 
 MIT
+
+
+## Starter Kits, Google Sheets & n8n Templates
+
+- **[Amazon Deal Alert Bot (Discord & Telegram)](./templates/amazon-deal-bot-starter)** — Zero-dependency Node.js bot with Docker support across US, UK & DE (4M+ products)
+- **[Google Sheets Amazon Price Tracker](./templates/google-sheets-amazon-tracker)** — Copy-paste Apps Script (`=TRACKPIN_PRICE()`, `=TRACKPIN_NORMAL()`, `=TRACKPIN_VERDICT()`) replacing broken `=IMPORTXML()` `#N/A` formulas
+- **[3 Free n8n Workflow Templates](./templates/n8n-workflows)** — Discord deal alerts, daily deals to Sheets, and batch competitor ASIN monitor for Slack
+- **[Zero-Signup Live Playground](https://trackpin.co/developers/playground)** · **[Keepa Token Cost Calculator](https://trackpin.co/developers/tools/keepa-token-calculator)** · **[30% Recurring Partner Program](https://trackpin.co/developers/affiliates)**

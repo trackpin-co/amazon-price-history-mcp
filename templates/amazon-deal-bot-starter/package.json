@@ -1,0 +1,14 @@
+{
+  "name": "amazon-deal-bot-starter",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Zero-scraping Amazon price drop alert bot for Discord & Telegram powered by TrackPin API (US, UK & DE).",
+  "scripts": {
+    "start": "node bot.mjs",
+    "test": "node --test bot.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

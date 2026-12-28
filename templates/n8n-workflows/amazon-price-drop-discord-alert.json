@@ -1,0 +1,142 @@
+{
+  "name": "Amazon Verified Price Drop Alerts to Discord (TrackPin API)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Every 30 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://trackpin.co/api/v1/deals",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "market",
+              "value": "us"
+            },
+            {
+              "name": "min_discount",
+              "value": "30"
+            },
+            {
+              "name": "in_stock",
+              "value": "1"
+            },
+            {
+              "name": "min_rating",
+              "value": "4.0"
+            },
+            {
+              "name": "limit",
+              "value": "10"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.TRACKPIN_API_KEY }}"
+            }
+          ]
+        }
+      },
+      "id": "fetch-deals",
+      "name": "Fetch Verified Amazon Deals",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "deals",
+        "options": {}
+      },
+      "id": "split-deals",
+      "name": "Split Out Deals",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.DISCORD_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content: `🔥 **${$json.title}**\\nNow: $${($json.current_cents/100).toFixed(2)} (45d normal: $${($json.reference_cents/100).toFixed(2)}, ${Math.round($json.discount_pct)}% off)\\nhttps://www.amazon.com/dp/${$json.asin} · History: https://trackpin.co/p/${$json.asin}` }) }}"
+      },
+      "id": "post-discord",
+      "name": "Post Deal to Discord",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        920,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every 30 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Fetch Verified Amazon Deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Verified Amazon Deals": {
+      "main": [
+        [
+          {
+            "node": "Split Out Deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Deals": {
+      "main": [
+        [
+          {
+            "node": "Post Deal to Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

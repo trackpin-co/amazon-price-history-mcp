@@ -1,0 +1,138 @@
+{
+  "name": "Daily Amazon US/UK/DE Deals to Google Sheets (TrackPin API)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "daily-trigger",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://trackpin.co/api/v1/deals",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "market",
+              "value": "us"
+            },
+            {
+              "name": "min_discount",
+              "value": "25"
+            },
+            {
+              "name": "lowest_seen",
+              "value": "1"
+            },
+            {
+              "name": "in_stock",
+              "value": "1"
+            },
+            {
+              "name": "limit",
+              "value": "50"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.TRACKPIN_API_KEY }}"
+            }
+          ]
+        }
+      },
+      "id": "get-deals",
+      "name": "Get 45-Day Low Deals",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "deals",
+        "options": {}
+      },
+      "id": "split-rows",
+      "name": "Split Deals",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => ({ json: { date: new Date().toISOString().slice(0,10), asin: item.json.asin, title: item.json.title, current_price: item.json.current_cents / 100, normal_price: item.json.reference_cents / 100, discount_pct: item.json.discount_pct, verdict: item.json.verdict?.label, url: `https://www.amazon.com/dp/${item.json.asin}` } }));"
+      },
+      "id": "format-rows",
+      "name": "Format Sheet Columns",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Get 45-Day Low Deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get 45-Day Low Deals": {
+      "main": [
+        [
+          {
+            "node": "Split Deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Deals": {
+      "main": [
+        [
+          {
+            "node": "Format Sheet Columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
