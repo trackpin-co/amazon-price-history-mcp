@@ -1,6 +1,6 @@
 # Amazon Price History & Deal Verdicts (TrackPin)
 
-Get clean **Amazon US (`amazon.com`) price history**, **45-day normal selling prices**, **crossed-out List Price audits**, and **verified deal screening** in JSON, CSV, or Excel — without fragile HTML scrapers, residential proxies, or decoding Keepa's minute-encoded CSV integer arrays.
+Get clean **Amazon US, UK & DE (4M+ tracked products) (`amazon.com (US), amazon.co.uk (UK), and amazon.de (DE)`) price history**, **45-day normal selling prices**, **crossed-out List Price audits**, and **verified deal screening** in JSON, CSV, or Excel — without fragile HTML scrapers, residential proxies, or decoding Keepa's minute-encoded CSV integer arrays.
 
 Powered by the official [TrackPin API](https://trackpin.co/developers). Runs on lightweight Node.js (no headless browser, ~128 MB RAM, sub-second lookups).
 

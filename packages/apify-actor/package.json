@@ -1,6 +1,6 @@
 {
   "name": "trackpin-apify-actor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Official TrackPin Apify Actor for Amazon US price history, 45-day normal selling prices, and verified deal screening.",
   "type": "module",
   "main": "src/main.mjs",

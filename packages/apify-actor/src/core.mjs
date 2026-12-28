@@ -21,18 +21,39 @@ export function extractAsin(raw) {
   return null;
 }
 
+const MARKET_META = {
+  us: { domain: "amazon.com", currency: "USD", prefix: "" },
+  uk: { domain: "amazon.co.uk", currency: "GBP", prefix: "/uk" },
+  de: { domain: "amazon.de", currency: "EUR", prefix: "/de" },
+};
+export function normalizeMarket(raw) {
+  const m = String(raw ?? "us").trim().toLowerCase();
+  return m === "uk" || m === "de" ? m : "us";
+}
+const marketUrls = (asin, market) => {
+  const meta = MARKET_META[normalizeMarket(market)];
+  return {
+    currency: meta.currency,
+    amazonUrl: `https://www.${meta.domain}/dp/${asin}`,
+    trackpinUrl: `https://trackpin.co${meta.prefix}/p/${asin}`,
+  };
+};
+
 const centsToUsd = (c) => (typeof c === "number" && Number.isFinite(c) ? Math.round(c) / 100 : null);
 
-export function formatProductRow(p) {
+export function formatProductRow(p, fallbackMarket = "us") {
   const asin = p.asin;
+  const market = normalizeMarket(p.market ?? fallbackMarket);
+  const urls = marketUrls(asin, market);
   return {
     recordType: "product",
+    market,
     asin,
     title: p.title ?? null,
     category: p.category ?? null,
     categoryLabel: p.category_label ?? null,
     inStock: p.in_stock ?? null,
-    currency: p.currency ?? "USD",
+    currency: p.currency ?? urls.currency,
     currentPriceUsd: centsToUsd(p.price?.current_cents),
     normalPriceUsd: centsToUsd(p.price?.reference_cents),
     currentPriceCents: p.price?.current_cents ?? null,
@@ -57,8 +78,8 @@ export function formatProductRow(p) {
     historyDays: p.stats?.history_days ?? null,
     priceChanges: p.stats?.price_changes ?? null,
     image: p.image ?? null,
-    amazonUrl: `https://www.amazon.com/dp/${asin}`,
-    trackpinUrl: `https://trackpin.co/p/${asin}`,
+    amazonUrl: urls.amazonUrl,
+    trackpinUrl: urls.trackpinUrl,
     ...(Array.isArray(p.history)
       ? {
           history: p.history.map((h) => ({
@@ -75,10 +96,16 @@ export function formatProductRow(p) {
   };
 }
 
-export function formatDealRow(d) {
+export function formatDealRow(d, fallbackMarket = "us") {
   const asin = d.asin;
+  const market = normalizeMarket(d.market ?? fallbackMarket);
+  const urls = marketUrls(asin, market);
+  const currentCents = d.current_cents ?? d.price?.current_cents ?? null;
+  const referenceCents = d.reference_cents ?? d.price?.reference_cents ?? null;
+  const savingCents = d.price?.saving_cents ?? (currentCents != null && referenceCents != null ? Math.max(0, referenceCents - currentCents) : null);
   return {
     recordType: "deal",
+    market,
     asin,
     title: d.title ?? null,
     category: d.category ?? null,
@@ -86,13 +113,13 @@ export function formatDealRow(d) {
     inStock: d.in_stock ?? null,
     rating: d.rating ?? null,
     reviewCount: d.review_count ?? null,
-    currency: "USD",
-    currentPriceUsd: centsToUsd(d.price?.current_cents),
-    normalPriceUsd: centsToUsd(d.price?.reference_cents),
-    currentPriceCents: d.price?.current_cents ?? null,
-    normalPriceCents: d.price?.reference_cents ?? null,
-    discountPct: d.price?.discount_pct ?? null,
-    savingUsd: centsToUsd(d.price?.saving_cents),
+    currency: d.currency ?? urls.currency,
+    currentPriceUsd: centsToUsd(currentCents),
+    normalPriceUsd: centsToUsd(referenceCents),
+    currentPriceCents: currentCents,
+    normalPriceCents: referenceCents,
+    discountPct: d.discount_pct ?? d.price?.discount_pct ?? null,
+    savingUsd: centsToUsd(savingCents),
     isDeal: true,
     verdictLabel: d.verdict?.label ?? null,
     verdictText: d.verdict?.text ?? null,
@@ -100,30 +127,33 @@ export function formatDealRow(d) {
     historyDays: d.history_days ?? d.stats?.history_days ?? null,
     observedAt: d.seen_at ? new Date(d.seen_at).toISOString() : null,
     image: d.image ?? null,
-    amazonUrl: `https://www.amazon.com/dp/${asin}`,
-    trackpinUrl: `https://trackpin.co/p/${asin}`,
+    amazonUrl: urls.amazonUrl,
+    trackpinUrl: urls.trackpinUrl,
   };
 }
 
-export function formatSearchRow(item, query) {
+export function formatSearchRow(item, query, fallbackMarket = "us") {
   const asin = item.asin;
+  const market = normalizeMarket(item.market ?? fallbackMarket);
+  const urls = marketUrls(asin, market);
   return {
     recordType: "search_result",
+    market,
     query,
     asin,
     title: item.title ?? null,
     inStock: item.in_stock ?? null,
     rating: item.rating ?? null,
     reviewCount: item.review_count ?? null,
-    currency: "USD",
+    currency: item.currency ?? urls.currency,
     currentPriceUsd: centsToUsd(item.price?.current_cents),
     normalPriceUsd: centsToUsd(item.price?.reference_cents),
     discountPct: item.price?.discount_pct ?? null,
     verdictLabel: item.verdict?.label ?? null,
     verdictText: item.verdict?.text ?? null,
     image: item.image ?? null,
-    amazonUrl: `https://www.amazon.com/dp/${asin}`,
-    trackpinUrl: `https://trackpin.co/p/${asin}`,
+    amazonUrl: urls.amazonUrl,
+    trackpinUrl: urls.trackpinUrl,
   };
 }
 
@@ -162,6 +192,7 @@ export async function runActorLogic(input, deps) {
   }
 
   const mode = ["asins", "deals", "search"].includes(input?.mode) ? input.mode : "asins";
+  const market = normalizeMarket(input?.market);
   const maxItems = Math.max(1, Math.min(1000, Math.floor(Number(input?.maxItems ?? 50))));
 
   async function apiGet(path, query = []) {
@@ -171,7 +202,7 @@ export async function runActorLogic(input, deps) {
       headers: {
         Authorization: `Bearer ${apiKey}`,
         Accept: "application/json",
-        "User-Agent": "trackpin-apify-actor/0.1.0",
+        "User-Agent": "trackpin-apify-actor/0.2.0",
       },
     });
     const text = await res.text();
@@ -224,6 +255,7 @@ export async function runActorLogic(input, deps) {
     for (const asin of asins.slice(0, maxItems)) {
       if (limitReached || pushed >= maxItems) break;
       const query = [];
+      if (market !== "us") query.push(["market", market]);
       if (!includeHistory) query.push(["history", "0"]);
       if (liveCheck) query.push(["live", "1"]);
       if (!discoverUntracked) query.push(["discover", "0"]);
@@ -231,7 +263,7 @@ export async function runActorLogic(input, deps) {
       const r = await apiGet(`/api/v1/product/${encodeURIComponent(asin)}`, query);
       if (r.ok && r.body) {
         const eventName = liveCheck && r.body.price?.source === "live" ? "live-check-item" : "result-item";
-        await emit(formatProductRow(r.body), eventName);
+        await emit(formatProductRow(r.body, market), eventName);
       } else if (r.status === 401) {
         throw new Error(`TrackPin API authentication failed (${r.body?.error ?? "invalid api key"}). Verify your key or get a free key at ${FREE_KEY_URL}.`);
       } else if (r.status === 429) {
@@ -282,7 +314,7 @@ export async function runActorLogic(input, deps) {
       if (deals.length === 0) break;
       for (const d of deals) {
         if (limitReached || pushed >= maxItems) break;
-        await emit(formatDealRow(d), "result-item");
+        await emit(formatDealRow(d, market), "result-item");
       }
       cursor = r.body?.next_cursor ?? undefined;
       if (!cursor) break;
@@ -309,7 +341,7 @@ export async function runActorLogic(input, deps) {
       const items = Array.isArray(r.body?.results) ? r.body.results : [];
       for (const item of items) {
         if (limitReached || pushed >= maxItems) break;
-        await emit(formatSearchRow(item, q), "result-item");
+        await emit(formatSearchRow(item, q, market), "result-item");
       }
     }
   }

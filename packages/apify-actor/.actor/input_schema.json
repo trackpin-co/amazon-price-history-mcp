@@ -21,6 +21,23 @@
       "default": "asins",
       "editor": "select"
     },
+    "market": {
+      "title": "Amazon marketplace (4M+ products across US, UK & DE)",
+      "type": "string",
+      "description": "Choose which Amazon store to query: US (amazon.com, 1.37M products), UK (amazon.co.uk, 885k products), or DE (amazon.de, 1.76M products).",
+      "enum": [
+        "us",
+        "uk",
+        "de"
+      ],
+      "enumTitles": [
+        "United States (amazon.com · USD)",
+        "United Kingdom (amazon.co.uk · GBP)",
+        "Germany (amazon.de · EUR)"
+      ],
+      "default": "us",
+      "editor": "select"
+    },
     "asins": {
       "title": "Amazon ASINs or Product URLs",
       "type": "array",

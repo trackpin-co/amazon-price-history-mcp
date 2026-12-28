@@ -147,3 +147,32 @@ test("mode=search dispatches queries and formats results", async () => {
   assert.equal(rows[0].asin, "B07FDJMC9Q");
   assert.equal(rows[0].currentPriceUsd, 79.99);
 });
+
+test("market=uk forwards ?market=uk and formats GBP + amazon.co.uk URLs", async () => {
+  const rows = [];
+  const urls = [];
+  const mockFetch = async (url) => {
+    urls.push(url);
+    return new Response(
+      JSON.stringify({
+        asin: "B01MTB55WH",
+        market: "uk",
+        currency: "GBP",
+        title: "Soundcore Anker 2",
+        price: { current_cents: 2799, reference_cents: 3999, discount_pct: 30, is_deal: true, source: "stored" },
+        verdict: { label: "great", text: "Great price" },
+      }),
+      { status: 200 },
+    );
+  };
+  const summary = await runActorLogic(
+    { mode: "asins", market: "uk", asins: ["B01MTB55WH"], apiKey: "pk_pro_key" },
+    { fetchImpl: mockFetch, pushData: async (r) => rows.push(r), log: { info() {}, warning() {} } },
+  );
+  assert.equal(summary.pushed, 1);
+  assert.match(urls[0], /market=uk/);
+  assert.equal(rows[0].market, "uk");
+  assert.equal(rows[0].currency, "GBP");
+  assert.equal(rows[0].amazonUrl, "https://www.amazon.co.uk/dp/B01MTB55WH");
+  assert.equal(rows[0].trackpinUrl, "https://trackpin.co/uk/p/B01MTB55WH");
+});
